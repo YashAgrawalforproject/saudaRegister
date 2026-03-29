@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ultimate Sauda Engine</title>
+
+<style>
+body{font-family:Segoe UI;background:#eef2f7;padding:20px}
+h1{background:#243447;color:white;padding:12px;border-radius:6px}
+table{width:100%;border-collapse:collapse;background:white;margin-top:10px}
+th{background:#2d6cdf;color:white;padding:8px}
+td{border:1px solid #ddd;padding:6px;text-align:center}
+input{width:100%;border:none;text-align:center;padding:4px}
+button{padding:6px 10px;cursor:pointer}
+.delete{background:red;color:white;border:none}
+.toggle{background:#1f8a70;color:white;padding:10px;margin-top:20px;cursor:pointer}
+.toggle-content{display:none}
+.summary{background:white;padding:12px;margin-top:10px}
+</style>
+
+</head>
+
+<body>
+
+<h1>Ultimate Sauda Engine</h1>
+
+Packet Size (Kg)
+<input id="packetKg" value="30" type="number">
+
+<h3>🔍 Search Buyer</h3>
+<input id="buyerSearch" placeholder="Type buyer name...">
+
+<!-- SELLER -->
+<h3>Seller Sauda</h3>
+<button onclick="addRow('sellerTable')">Add Row</button>
+
+<table id="sellerTable">
+<tr><th>Seller</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
+
+<tr>
+<td><input value="RK"></td>
+<td><input value="Shri Ram"></td>
+<td><input value="1000"></td>
+<td><input value="10000"></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+</tr>
+
+<tr>
+<td><input value="RK"></td>
+<td><input value="Shri Ram"></td>
+<td><input value="1000"></td>
+<td><input value="9000"></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+</tr>
+
+</table>
+
+<!-- DELIVERY -->
+<h3>Delivery</h3>
+<button onclick="addRow('deliveryTable')">Add Row</button>
+
+<table id="deliveryTable">
+<tr><th>Buyer</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
+
+<tr>
+<td><input value="Raman"></td>
+<td><input value="Shri Ram"></td>
+<td><input value="500"></td>
+<td><input value="10000"></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+</tr>
+
+<tr>
+<td><input value="Raman"></td>
+<td><input value="Shri Ram"></td>
+<td><input value="100"></td>
+<td><input value="8000"></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+</tr>
+
+<tr>
+<td><input value="Pr"></td>
+<td><input value="Shri Ram"></td>
+<td><input value="100"></td>
+<td><input value="7000"></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+</tr>
+
+</table>
+
+<!-- PENDING -->
+<h3>Pending Delivery</h3>
+<button onclick="addRow('pendingTable')">Add Row</button>
+
+<table id="pendingTable">
+<tr><th>Buyer</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
+
+<tr>
+<td><input value="Raman"></td>
+<td><input value="Shri Ram"></td>
+<td><input value="100"></td>
+<td><input value="10000"></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+</tr>
+
+<tr>
+<td><input value="Raman"></td>
+<td><input value="Shri Ram"></td>
+<td><input value="100"></td>
+<td><input value="9000"></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+</tr>
+
+<tr>
+<td><input value="Pr"></td>
+<td><input value="Shri Ram"></td>
+<td><input value="100"></td>
+<td><input value="8000"></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+</tr>
+
+</table>
+
+<!-- REPORTS -->
+
+<div class="toggle" onclick="toggle('pending')">Buyer Pending Report</div>
+<div id="pending" class="toggle-content">
+<table>
+<tr><th>Buyer</th><th>Brand</th><th>Rate</th><th>Katta</th></tr>
+<tbody id="pendingBody"></tbody>
+</table>
+</div>
+
+<div class="toggle" onclick="toggle('over')">Buyer Over Delivery</div>
+<div id="over" class="toggle-content">
+<table>
+<tr><th>Buyer</th><th>Brand</th><th>Rate</th><th>Katta</th></tr>
+<tbody id="overBody"></tbody>
+</table>
+</div>
+
+<div class="toggle" onclick="toggle('sellerRemain')">Seller Remaining</div>
+<div id="sellerRemain" class="toggle-content">
+<table>
+<tr><th>Rate</th><th>Katta</th></tr>
+<tbody id="sellerBody"></tbody>
+</table>
+</div>
+
+<div class="toggle" onclick="toggle('market')">Market Buy Table</div>
+<div id="market" class="toggle-content">
+<table>
+<tr><th>Rate</th><th>Katta</th></tr>
+<tbody id="marketBody"></tbody>
+</table>
+</div>
+
+<div class="toggle" onclick="toggle('final')">Final Buy</div>
+<div id="final" class="toggle-content">
+<div class="summary">
+Rate: <b id="finalRate"></b><br>
+Qty: <b id="finalQty"></b> Katta
+</div>
+</div>
+
+<script>
+
+document.addEventListener("input", calculate)
+
+function toggle(id){
+let el=document.getElementById(id)
+el.style.display=el.style.display=="block"?"none":"block"
+}
+
+function delRow(btn){
+btn.parentElement.parentElement.remove()
+calculate()
+}
+
+function addRow(id){
+let r=document.getElementById(id).insertRow()
+r.innerHTML=`
+<td><input></td>
+<td><input value="Shri Ram"></td>
+<td><input></td>
+<td><input></td>
+<td><button class="delete" onclick="delRow(this)">❌</button></td>
+`
+}
+
+function num(v){
+return parseFloat(v) || 0
+}
+
+function qt(k){
+let pkt=num(document.getElementById("packetKg").value)||30
+return num(k)*pkt/100
+}
+
+function katta(q){
+let pkt=num(document.getElementById("packetKg").value)||30
+return (q*100)/pkt
+}
+
+function calculate(){
+
+let search=document.getElementById("buyerSearch").value.toLowerCase()
+
+let seller={},delivery={},pending={},rates=[]
+
+// SELLER
+document.querySelectorAll("#sellerTable tr").forEach((r,i)=>{
+if(i==0)return
+let k=num(r.children[2].children[0].value)
+let rate=num(r.children[3].children[0].value)
+if(!rate)return
+let q=qt(k)
+seller[rate]=(seller[rate]||0)+q
+rates.push(rate)
+})
+
+// DELIVERY
+document.querySelectorAll("#deliveryTable tr").forEach((r,i)=>{
+if(i==0)return
+let k=num(r.children[2].children[0].value)
+let rate=num(r.children[3].children[0].value)
+if(!rate)return
+let q=qt(k)
+delivery[rate]=(delivery[rate]||0)+q
+})
+
+// PENDING (GLOBAL CALC, FILTER ONLY DISPLAY)
+let pHTML=""
+document.querySelectorAll("#pendingTable tr").forEach((r,i)=>{
+if(i==0)return
+
+let buyer=r.children[0].children[0].value||""
+let brand=r.children[1].children[0].value
+let k=num(r.children[2].children[0].value)
+let rate=num(r.children[3].children[0].value)
+if(!rate)return
+
+let q=qt(k)
+pending[rate]=(pending[rate]||0)+q
+
+if(search && !buyer.toLowerCase().includes(search))return
+
+pHTML+=`<tr><td>${buyer}</td><td>${brand}</td><td>${rate}</td><td>${k}</td></tr>`
+})
+
+document.getElementById("pendingBody").innerHTML=pHTML
+
+// OVER DELIVERY (FILTER ONLY DISPLAY)
+let oHTML=""
+document.querySelectorAll("#deliveryTable tr").forEach((r,i)=>{
+if(i==0)return
+
+let buyer=r.children[0].children[0].value||""
+let brand=r.children[1].children[0].value
+let k=num(r.children[2].children[0].value)
+let rate=num(r.children[3].children[0].value)
+
+if(search && !buyer.toLowerCase().includes(search))return
+
+if(!rates.includes(rate)){
+oHTML+=`<tr><td>${buyer}</td><td>${brand}</td><td>${rate}</td><td>${k}</td></tr>`
+}
+})
+
+document.getElementById("overBody").innerHTML=oHTML
+
+// FINAL CALC (NOT FILTERED)
+let sHTML="",mHTML="",tq=0,ta=0
+
+let all=new Set([...Object.keys(seller),...Object.keys(delivery),...Object.keys(pending)])
+
+all.forEach(r=>{
+r=num(r)
+let s=seller[r]||0
+let d=delivery[r]||0
+let p=pending[r]||0
+
+let bal=s-d-p
+
+if(bal>0){
+sHTML+=`<tr><td>${r}</td><td>${katta(bal).toFixed(0)}</td></tr>`
+}
+
+if(bal<0){
+let buy=Math.abs(bal)
+mHTML+=`<tr><td>${r}</td><td>${katta(buy).toFixed(0)}</td></tr>`
+tq+=buy
+ta+=buy*r
+}
+
+})
+
+document.getElementById("sellerBody").innerHTML=sHTML
+document.getElementById("marketBody").innerHTML=mHTML
+
+if(tq>0){
+document.getElementById("finalRate").innerText=(ta/tq).toFixed(2)
+document.getElementById("finalQty").innerText=katta(tq).toFixed(0)
+}else{
+document.getElementById("finalRate").innerText="0"
+document.getElementById("finalQty").innerText="0"
+}
+
+}
+
+calculate()
+
+</script>
+
+</body>
+</html>
