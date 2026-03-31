@@ -2,7 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
-<title>Ultimate Sauda Engine</title>
+<title>Ultimate Sauda Engine PRO MAX + Toggle</title>
 
 <style>
 body{font-family:Segoe UI;background:#eef2f7;padding:20px}
@@ -11,304 +11,357 @@ table{width:100%;border-collapse:collapse;background:white;margin-top:10px}
 th{background:#2d6cdf;color:white;padding:8px}
 td{border:1px solid #ddd;padding:6px;text-align:center}
 input{width:100%;border:none;text-align:center;padding:4px}
-button{padding:6px 10px;cursor:pointer}
+button{padding:6px 10px;cursor:pointer;margin-top:5px}
 .delete{background:red;color:white;border:none}
-.toggle{background:#1f8a70;color:white;padding:10px;margin-top:20px;cursor:pointer}
-.toggle-content{display:none}
+.brand-box{background:white;padding:10px;max-height:150px;overflow:auto}
 .summary{background:white;padding:12px;margin-top:10px}
+
+/* TOGGLE */
+.toggle-btn{
+background:#2d6cdf;
+color:white;
+padding:8px;
+cursor:pointer;
+border-radius:5px;
+margin-top:10px;
+}
+
+.toggle-content{
+display:none;
+}
 </style>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 
 <body>
 
-<h1>Ultimate Sauda Engine</h1>
+<h1>Ultimate Sauda Engine PRO MAX + Toggle</h1>
 
-Packet Size (Kg)
-<input id="packetKg" value="30" type="number">
+Packet Size <input id="packetKg" value="30" type="number">
 
-<h3>🔍 Search Buyer</h3>
-<input id="buyerSearch" placeholder="Type buyer name...">
+<h3>Upload Files</h3>
+Sauda <input type="file" id="saudaFile"><br>
+Delivery <input type="file" id="deliveryFile"><br>
+Pending <input type="file" id="pendingFile"><br><br>
+
+<button onclick="extractBrands()">Load Brands</button>
+
+<h3>Select Brands</h3>
+<div id="brandBox" class="brand-box"></div>
+
+<button onclick="generateFromFiles()">Apply Filter & Load</button>
 
 <!-- SELLER -->
-<h3>Seller Sauda</h3>
-<button onclick="addRow('sellerTable')">Add Row</button>
-
+<h3>Seller</h3>
+<button onclick="addRow('sellerTable')">➕ Add Row</button>
 <table id="sellerTable">
-<tr><th>Seller</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
-
-<tr>
-<td><input value="RK"></td>
-<td><input value="Shri Ram"></td>
-<td><input value="1000"></td>
-<td><input value="10000"></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-</tr>
-
-<tr>
-<td><input value="RK"></td>
-<td><input value="Shri Ram"></td>
-<td><input value="1000"></td>
-<td><input value="9000"></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-</tr>
-
+<tr><th>Date</th><th>Seller</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
 </table>
 
 <!-- DELIVERY -->
 <h3>Delivery</h3>
-<button onclick="addRow('deliveryTable')">Add Row</button>
-
+<button onclick="addRow('deliveryTable')">➕ Add Row</button>
 <table id="deliveryTable">
-<tr><th>Buyer</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
-
-<tr>
-<td><input value="Raman"></td>
-<td><input value="Shri Ram"></td>
-<td><input value="500"></td>
-<td><input value="10000"></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-</tr>
-
-<tr>
-<td><input value="Raman"></td>
-<td><input value="Shri Ram"></td>
-<td><input value="100"></td>
-<td><input value="8000"></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-</tr>
-
-<tr>
-<td><input value="Pr"></td>
-<td><input value="Shri Ram"></td>
-<td><input value="100"></td>
-<td><input value="7000"></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-</tr>
-
+<tr><th>Date</th><th>Buyer</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
 </table>
 
 <!-- PENDING -->
-<h3>Pending Delivery</h3>
-<button onclick="addRow('pendingTable')">Add Row</button>
-
+<h3>Pending</h3>
+<button onclick="addRow('pendingTable')">➕ Add Row</button>
 <table id="pendingTable">
-<tr><th>Buyer</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
-
-<tr>
-<td><input value="Raman"></td>
-<td><input value="Shri Ram"></td>
-<td><input value="100"></td>
-<td><input value="10000"></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-</tr>
-
-<tr>
-<td><input value="Raman"></td>
-<td><input value="Shri Ram"></td>
-<td><input value="100"></td>
-<td><input value="9000"></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-</tr>
-
-<tr>
-<td><input value="Pr"></td>
-<td><input value="Shri Ram"></td>
-<td><input value="100"></td>
-<td><input value="8000"></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-</tr>
-
+<tr><th>Date</th><th>Buyer</th><th>Brand</th><th>Katta</th><th>Rate</th><th>❌</th></tr>
 </table>
 
-<!-- REPORTS -->
+<h3>Search Buyer</h3>
+<input id="buyerSearch">
 
-<div class="toggle" onclick="toggle('pending')">Buyer Pending Report</div>
-<div id="pending" class="toggle-content">
-<table>
-<tr><th>Buyer</th><th>Brand</th><th>Rate</th><th>Katta</th></tr>
-<tbody id="pendingBody"></tbody>
-</table>
+<br><br>
+<button onclick="calculate()">📊 Generate Report</button>
+
+<h3>Reports</h3>
+
+<div class="toggle-btn" onclick="toggleReport('pendingWrap')">📊 Buyer Pending</div>
+<div id="pendingWrap" class="toggle-content">
+<table><tbody id="pendingBody"></tbody></table>
 </div>
 
-<div class="toggle" onclick="toggle('over')">Buyer Over Delivery</div>
-<div id="over" class="toggle-content">
-<table>
-<tr><th>Buyer</th><th>Brand</th><th>Rate</th><th>Katta</th></tr>
-<tbody id="overBody"></tbody>
-</table>
+<div class="toggle-btn" onclick="toggleReport('overWrap')">📊 Buyer Over Delivery</div>
+<div id="overWrap" class="toggle-content">
+<table><tbody id="overBody"></tbody></table>
 </div>
 
-<div class="toggle" onclick="toggle('sellerRemain')">Seller Remaining</div>
-<div id="sellerRemain" class="toggle-content">
-<table>
-<tr><th>Rate</th><th>Katta</th></tr>
-<tbody id="sellerBody"></tbody>
-</table>
+<div class="toggle-btn" onclick="toggleReport('sellerWrap')">📊 Seller Remaining</div>
+<div id="sellerWrap" class="toggle-content">
+<table><tbody id="sellerBody"></tbody></table>
 </div>
 
-<div class="toggle" onclick="toggle('market')">Market Buy Table</div>
-<div id="market" class="toggle-content">
-<table>
-<tr><th>Rate</th><th>Katta</th></tr>
-<tbody id="marketBody"></tbody>
-</table>
+<div class="toggle-btn" onclick="toggleReport('marketWrap')">📊 Market Buy</div>
+<div id="marketWrap" class="toggle-content">
+<table><tbody id="marketBody"></tbody></table>
 </div>
 
-<div class="toggle" onclick="toggle('final')">Final Buy</div>
-<div id="final" class="toggle-content">
 <div class="summary">
-Rate: <b id="finalRate"></b><br>
-Qty: <b id="finalQty"></b> Katta
-</div>
+Final Rate: <b id="finalRate"></b><br>
+Final Qty: <b id="finalQty"></b><br>
+Internal Rate: <b id="internalRate"></b><br>
+Internal Qty: <b id="internalQty"></b>
 </div>
 
 <script>
 
-document.addEventListener("input", calculate)
+// ---------- TOGGLE ----------
+function toggleReport(id){
+let el = document.getElementById(id)
 
-function toggle(id){
-let el=document.getElementById(id)
-el.style.display=el.style.display=="block"?"none":"block"
+// close others
+document.querySelectorAll(".toggle-content").forEach(x=>{
+if(x.id !== id) x.style.display="none"
+})
+
+// toggle current
+el.style.display = (el.style.display==="block")?"none":"block"
 }
 
-function delRow(btn){
-btn.parentElement.parentElement.remove()
-calculate()
-}
-
-function addRow(id){
-let r=document.getElementById(id).insertRow()
-r.innerHTML=`
+// ---------- ADD ROW ----------
+function addRow(tableId){
+let row = document.getElementById(tableId).insertRow()
+row.innerHTML = `
+<td><input placeholder="dd/mm/yyyy"></td>
 <td><input></td>
 <td><input value="Shri Ram"></td>
-<td><input></td>
-<td><input></td>
-<td><button class="delete" onclick="delRow(this)">❌</button></td>
-`
+<td><input value="0"></td>
+<td><input value="0"></td>
+<td><button class="delete" onclick="this.parentElement.parentElement.remove()">❌</button></td>`
 }
 
-function num(v){
-return parseFloat(v) || 0
+// ---------- BASIC ----------
+function num(v){ return parseFloat(v)||0 }
+function qt(k){ return k*(num(packetKg.value)||30)/100 }
+function katta(q){ return (q*100)/(num(packetKg.value)||30) }
+function clean(v){ return String(v||"").trim() }
+
+// ---------- DATE ----------
+function formatDate(val){
+if(!val) return ""
+if(typeof val==="number"){
+let d=XLSX.SSF.parse_date_code(val)
+return `${String(d.d).padStart(2,'0')}/${String(d.m).padStart(2,'0')}/${d.y}`
+}
+let dt=new Date(val)
+if(!isNaN(dt)){
+return `${String(dt.getDate()).padStart(2,'0')}/${String(dt.getMonth()+1).padStart(2,'0')}/${dt.getFullYear()}`
+}
+return val
 }
 
-function qt(k){
-let pkt=num(document.getElementById("packetKg").value)||30
-return num(k)*pkt/100
+// ---------- HEADER ----------
+function detectHeader(data){
+for(let i=0;i<data.length;i++){
+let row=data[i].map(x=>clean(x).toLowerCase())
+if(row.some(x=>x.includes("rate"))) return {header:data[i],index:i}
+}
+return {header:data[0],index:0}
 }
 
-function katta(q){
-let pkt=num(document.getElementById("packetKg").value)||30
-return (q*100)/pkt
+function colIndex(header,keys){
+for(let i=0;i<header.length;i++){
+let v=clean(header[i]).toLowerCase()
+if(keys.some(k=>v.includes(k))) return i
+}
+return -1
 }
 
+// ---------- READ ----------
+function readFile(file){
+return new Promise(res=>{
+let r=new FileReader()
+r.onload=e=>{
+let wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'})
+let sh=wb.Sheets[wb.SheetNames[0]]
+res(XLSX.utils.sheet_to_json(sh,{header:1,defval:""}))
+}
+r.readAsArrayBuffer(file)
+})
+}
+
+let selectedBrands=[]
+
+// ---------- BRAND ----------
+async function extractBrands(){
+let files=[saudaFile.files[0],deliveryFile.files[0],pendingFile.files[0]]
+let set=new Set()
+
+for(let f of files){
+let data=await readFile(f)
+let {header,index}=detectHeader(data)
+let b=colIndex(header,["brand"])
+data.slice(index+1).forEach(r=>{ if(r[b]) set.add(clean(r[b])) })
+}
+
+let html=""
+set.forEach(b=>{
+html+=`<label><input type="checkbox" value="${b}" checked> ${b}</label><br>`
+})
+
+brandBox.innerHTML=html
+}
+
+// ---------- LOAD ----------
+async function generateFromFiles(){
+
+selectedBrands=Array.from(document.querySelectorAll("#brandBox input:checked")).map(x=>x.value)
+
+let s=await readFile(saudaFile.files[0])
+let d=await readFile(deliveryFile.files[0])
+let p=await readFile(pendingFile.files[0])
+
+sellerTable.innerHTML=sellerTable.rows[0].outerHTML
+deliveryTable.innerHTML=deliveryTable.rows[0].outerHTML
+pendingTable.innerHTML=pendingTable.rows[0].outerHTML
+
+function process(data,type){
+
+let {header,index}=detectHeader(data)
+
+let date=colIndex(header,["date"])
+let party=colIndex(header,type=="seller"?["seller"]:["buyer"])
+let brand=colIndex(header,["brand"])
+let kattaI=colIndex(header,["katta","qty"])
+let rate=colIndex(header,["rate"])
+let bal=colIndex(header,["bal","pending"])
+
+data.slice(index+1).forEach(r=>{
+let br=clean(r[brand])
+if(!selectedBrands.includes(br)) return
+
+let k= type=="pending" ? katta(num(r[bal])) : num(r[kattaI])
+
+let table = type=="seller"?sellerTable : type=="delivery"?deliveryTable : pendingTable
+
+table.insertRow().innerHTML=`
+<td><input value="${formatDate(r[date])}"></td>
+<td><input value="${clean(r[party])}"></td>
+<td><input value="${br}"></td>
+<td><input value="${k||0}"></td>
+<td><input value="${num(r[rate])}"></td>
+<td><button class="delete" onclick="this.parentElement.parentElement.remove()">❌</button></td>`
+})
+}
+
+process(s,"seller")
+process(d,"delivery")
+process(p,"pending")
+
+alert("Data Loaded")
+}
+
+// ---------- CALCULATE ----------
 function calculate(){
 
-let search=document.getElementById("buyerSearch").value.toLowerCase()
+let search = buyerSearch.value.toLowerCase()
 
-let seller={},delivery={},pending={},rates=[]
+pendingBody.innerHTML=""
+overBody.innerHTML=""
+sellerBody.innerHTML=""
+marketBody.innerHTML=""
 
-// SELLER
-document.querySelectorAll("#sellerTable tr").forEach((r,i)=>{
-if(i==0)return
-let k=num(r.children[2].children[0].value)
-let rate=num(r.children[3].children[0].value)
-if(!rate)return
-let q=qt(k)
+let seller={},delivery={},pending={}
+let deliveryData=[],pendingMap={}
+let saudaV=0,delV=0,penV=0
+let saudaQ=0,delQ=0,penQ=0
+
+let pendingHTML="",overHTML=""
+
+// seller
+Array.from(sellerTable.rows).slice(1).forEach(r=>{
+let q=qt(num(r.cells[3].children[0].value))
+let rate=num(r.cells[4].children[0].value)
+if(!q||!rate) return
 seller[rate]=(seller[rate]||0)+q
-rates.push(rate)
+saudaV+=q*rate; saudaQ+=q
 })
 
-// DELIVERY
-document.querySelectorAll("#deliveryTable tr").forEach((r,i)=>{
-if(i==0)return
-let k=num(r.children[2].children[0].value)
-let rate=num(r.children[3].children[0].value)
-if(!rate)return
+// delivery
+Array.from(deliveryTable.rows).slice(1).forEach(r=>{
+let d=r.cells[0].children[0].value
+let b=r.cells[1].children[0].value
+let br=r.cells[2].children[0].value
+let k=num(r.cells[3].children[0].value)
+let rate=num(r.cells[4].children[0].value)
 let q=qt(k)
+if(!q||!rate) return
 delivery[rate]=(delivery[rate]||0)+q
+delV+=q*rate; delQ+=q
+deliveryData.push({d,b,br,k,rate,q})
 })
 
-// PENDING (GLOBAL CALC, FILTER ONLY DISPLAY)
-let pHTML=""
-document.querySelectorAll("#pendingTable tr").forEach((r,i)=>{
-if(i==0)return
-
-let buyer=r.children[0].children[0].value||""
-let brand=r.children[1].children[0].value
-let k=num(r.children[2].children[0].value)
-let rate=num(r.children[3].children[0].value)
-if(!rate)return
-
+// pending
+Array.from(pendingTable.rows).slice(1).forEach(r=>{
+let d=r.cells[0].children[0].value
+let b=r.cells[1].children[0].value
+let br=r.cells[2].children[0].value
+let k=num(r.cells[3].children[0].value)
+let rate=num(r.cells[4].children[0].value)
 let q=qt(k)
+if(!q||!rate) return
+
 pending[rate]=(pending[rate]||0)+q
+penV+=q*rate; penQ+=q
 
-if(search && !buyer.toLowerCase().includes(search))return
+let key=(b+"|"+br+"|"+rate).toLowerCase()
+pendingMap[key]=(pendingMap[key]||0)+q
 
-pHTML+=`<tr><td>${buyer}</td><td>${brand}</td><td>${rate}</td><td>${k}</td></tr>`
-})
-
-document.getElementById("pendingBody").innerHTML=pHTML
-
-// OVER DELIVERY (FILTER ONLY DISPLAY)
-let oHTML=""
-document.querySelectorAll("#deliveryTable tr").forEach((r,i)=>{
-if(i==0)return
-
-let buyer=r.children[0].children[0].value||""
-let brand=r.children[1].children[0].value
-let k=num(r.children[2].children[0].value)
-let rate=num(r.children[3].children[0].value)
-
-if(search && !buyer.toLowerCase().includes(search))return
-
-if(!rates.includes(rate)){
-oHTML+=`<tr><td>${buyer}</td><td>${brand}</td><td>${rate}</td><td>${k}</td></tr>`
+if(!search || b.toLowerCase().includes(search)){
+pendingHTML+=`<tr><td>${d}</td><td>${b}</td><td>${br}</td><td>${rate}</td><td>${k}</td></tr>`
 }
 })
 
-document.getElementById("overBody").innerHTML=oHTML
+pendingBody.innerHTML=pendingHTML
 
-// FINAL CALC (NOT FILTERED)
-let sHTML="",mHTML="",tq=0,ta=0
+// over delivery
+deliveryData.forEach(x=>{
+let key=(x.b+"|"+x.br+"|"+x.rate).toLowerCase()
+let pQty=pendingMap[key]||0
 
+if(x.q>pQty){
+if(!search || x.b.toLowerCase().includes(search)){
+overHTML+=`<tr><td>${x.d}</td><td>${x.b}</td><td>${x.br}</td><td>${x.rate}</td><td>${x.k}</td></tr>`
+}
+}
+})
+
+overBody.innerHTML=overHTML
+
+// seller + market
+let tq=0,ta=0,sHTML="",mHTML=""
 let all=new Set([...Object.keys(seller),...Object.keys(delivery),...Object.keys(pending)])
 
 all.forEach(r=>{
-r=num(r)
-let s=seller[r]||0
-let d=delivery[r]||0
-let p=pending[r]||0
+r=Number(r)
+let bal=(seller[r]||0)-(delivery[r]||0)-(pending[r]||0)
 
-let bal=s-d-p
-
-if(bal>0){
-sHTML+=`<tr><td>${r}</td><td>${katta(bal).toFixed(0)}</td></tr>`
-}
-
+if(bal>0) sHTML+=`<tr><td>${r}</td><td>${katta(bal).toFixed(0)}</td></tr>`
 if(bal<0){
 let buy=Math.abs(bal)
 mHTML+=`<tr><td>${r}</td><td>${katta(buy).toFixed(0)}</td></tr>`
-tq+=buy
-ta+=buy*r
+tq+=buy; ta+=buy*r
 }
-
 })
 
-document.getElementById("sellerBody").innerHTML=sHTML
-document.getElementById("marketBody").innerHTML=mHTML
+sellerBody.innerHTML=sHTML
+marketBody.innerHTML=mHTML
 
-if(tq>0){
-document.getElementById("finalRate").innerText=(ta/tq).toFixed(2)
-document.getElementById("finalQty").innerText=katta(tq).toFixed(0)
-}else{
-document.getElementById("finalRate").innerText="0"
-document.getElementById("finalQty").innerText="0"
+finalRate.innerText=tq?(ta/tq).toFixed(2):0
+finalQty.innerText=katta(tq).toFixed(0)
+
+let nume=(delV+penV)-saudaV
+let deno=(delQ+penQ)-saudaQ
+
+internalRate.innerText=deno?(nume/deno).toFixed(2):0
+internalQty.innerText=katta(Math.abs(deno)).toFixed(0)
+
 }
-
-}
-
-calculate()
 
 </script>
 
